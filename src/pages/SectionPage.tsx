@@ -1,3 +1,4 @@
+import { AccountSettings } from '@/features/account/Account'
 import { ArrowLeft, CircleDashed } from 'lucide-react'
 import { Link, useLocation, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -23,6 +24,7 @@ export function SectionPage() {
         <div className="shell-settings-row"><div><h2>{t('shell.language')}</h2><p>{t('shell.languageHint')}</p></div>
           <LanguageControl /></div>
       </div>
+      <AccountSettings />
     </> : <div className="shell-empty">
       <Icon size={30} strokeWidth={1.5} aria-hidden="true"/>
       {section && <h2>{t('shell.sectionTitle')}</h2>}

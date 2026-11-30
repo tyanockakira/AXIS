@@ -1,0 +1,56 @@
+{
+  "project_id": "axis-local",
+  "api": {
+    "enabled": true,
+    "port": 57321,
+    "schemas": [
+      "public"
+    ]
+  },
+  "db": {
+    "port": 57322,
+    "shadow_port": 57320,
+    "major_version": 17,
+    "seed": {
+      "enabled": true,
+      "sql_paths": [
+        "./seed.sql"
+      ]
+    }
+  },
+  "studio": {
+    "enabled": true,
+    "port": 57323
+  },
+  "local_smtp": {
+    "enabled": true,
+    "port": 57324
+  },
+  "realtime": {
+    "enabled": false
+  },
+  "storage": {
+    "enabled": false
+  },
+  "edge_runtime": {
+    "enabled": false
+  },
+  "analytics": {
+    "enabled": false
+  },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:5173",
+    "additional_redirect_urls": [
+      "http://127.0.0.1:5173/auth/login",
+      "http://127.0.0.1:5173/auth/reset",
+      "http://localhost:5173/auth/login",
+      "http://localhost:5173/auth/reset"
+    ],
+    "minimum_password_length": 8,
+    "email": {
+      "enabled": true,
+      "enable_confirmations": true
+    }
+  }
+}

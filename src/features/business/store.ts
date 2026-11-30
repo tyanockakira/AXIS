@@ -1,3 +1,6 @@
+import { backendCommand, personal, useAccount } from '../account/backend'
+import type { BusinessData } from '../../types/business'
+const empty: BusinessData = {clients:[],projects:[],invoices:[],transactions:[],invoiceSequences:{}}
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { applyCommand, BusinessError, type Command } from './commands.ts'
 import { todayDate } from './dates.ts'
@@ -11,8 +14,8 @@ function readStorage() {
   }
 }
 
-let raw = readStorage()
-let snapshot = decodeBusiness(raw, todayDate())
+let raw = personal ? null : readStorage()
+let snapshot = personal ? {data:empty,recovered:false} : decodeBusiness(raw, todayDate())
 const listeners = new Set<() => void>()
 
 function refresh(nextRaw: string | null) {
@@ -23,7 +26,7 @@ function refresh(nextRaw: string | null) {
 }
 
 window.addEventListener('storage', (event) => {
-  if (event.key === storageKey || event.key === null) refresh(readStorage())
+  if (!personal && (event.key === storageKey || event.key === null)) refresh(readStorage())
 })
 
 function subscribe(listener: () => void) {
@@ -36,6 +39,7 @@ function getSnapshot() {
 }
 
 export async function dispatchBusiness(command: Command) {
+  if (personal) return backendCommand(command)
   const save = () => {
     refresh(readStorage())
     const newId = crypto.randomUUID?.() ??
@@ -58,6 +62,7 @@ export async function dispatchBusiness(command: Command) {
 }
 
 export function useBusiness() {
+  const account = useAccount()
   const current = useSyncExternalStore(subscribe, getSnapshot)
   const [date, setDate] = useState(todayDate)
   useEffect(() => {
@@ -69,5 +74,5 @@ export function useBusiness() {
       window.removeEventListener('focus', update)
     }
   }, [])
-  return { ...current, date }
+  return personal ? {data:account.data ?? empty,recovered:false,date} : { ...current, date }
 }

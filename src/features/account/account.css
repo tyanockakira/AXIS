@@ -1,0 +1,18 @@
+.axis-account { max-width: 450px; margin: clamp(24px,9vh,100px) auto; padding: 16px; }
+.axis-account header, .axis-account header > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.axis-account header > a { font-size: 24px; font-weight: 700; letter-spacing: -.06em; }
+.axis-account section, .axis-account-settings { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 22px; margin-top: 16px; }
+.axis-account h1 { font-size: 26px; font-weight: 600; margin-bottom: 16px; }
+.axis-account form, .axis-account-settings, .axis-account nav { display: grid; gap: 12px; }
+.axis-account-settings { max-width: 640px; justify-items: start; }
+.axis-account-settings form { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.axis-account nav, .axis-account-link { margin-top: 14px; }
+.axis-account nav a, .axis-account-settings a, .axis-account-link a { text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+.axis-account p[role=status]:not(:empty) { margin-block: 12px; }
+.shell-account-entry { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 4px 7px; font-size: 13px; }
+.shell-account-entry:hover { text-decoration: underline; }
+.axis-account-settings { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .shell-account-entry { width: 36px; min-height: 40px; }
+  .shell-account-entry > span { display: none; }
+}

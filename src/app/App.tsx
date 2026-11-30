@@ -1,3 +1,6 @@
+import { AuthPage, WorkspaceGate } from '@/features/account/Account'
+import { personal } from '@/features/account/backend'
+import '@/features/account/account.css'
 import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
@@ -14,9 +17,10 @@ const Analytics = lazy(() => import('@/pages/Analytics'))
 export function App() {
   const { t } = useTranslation()
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={personal ? '/workspace' : '/'}>
       <Routes>
-        <Route element={<AppShell />}>
+        {!personal && <Route path="auth/:mode" element={<AuthPage />} />}
+        <Route element={<WorkspaceGate><AppShell /></WorkspaceGate>}>
           <Route index element={<Overview />} />
           <Route path="finance" element={<Finance />} />
           <Route path="clients" element={<Clients />} />

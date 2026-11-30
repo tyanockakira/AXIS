@@ -1,3 +1,4 @@
+import { personal, useAccount } from '@/features/account/backend'
 import { useEffect, useRef } from 'react'
 import { ChevronsUpDown, X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
@@ -12,6 +13,8 @@ interface SidebarProps {
 
 export function Sidebar({ collapsed = false, closeDrawer }: SidebarProps) {
   const { t } = useTranslation()
+  const account = useAccount()
+  const name = personal ? account.name || account.user?.email : t('shell.person')
   const profile = useRef<HTMLDetailsElement>(null)
 
   useEffect(() => {
@@ -66,12 +69,12 @@ export function Sidebar({ collapsed = false, closeDrawer }: SidebarProps) {
         profile.current.querySelector('summary')?.focus()
       }}>
         <summary aria-label={t('shell.profileMenu')} title={t('shell.profileMenu')}>
-          <span className="shell-avatar" aria-hidden="true">{t('shell.initials')}</span>
-          <span className="shell-person"><strong>{t('shell.person')}</strong><small>{t('shell.profile')}</small></span>
+          <span className="shell-avatar" aria-hidden="true">{personal ? name?.slice(0,2).toUpperCase() : t('shell.initials')}</span>
+          <span className="shell-person"><strong>{name}</strong><small>{t(personal ? 'account.account' : 'shell.profile')}</small></span>
           <ChevronsUpDown className="shell-profile-chevron" size={15} aria-hidden="true" />
         </summary>
         <div className="shell-profile-box">
-          <div className="shell-account-info"><strong>{t('shell.person')}</strong><span>{t('shell.profile')}</span></div>
+          <div className="shell-account-info"><strong>{name}</strong><span>{t(personal ? 'account.account' : 'shell.profile')}</span></div>
           <div className="shell-currency"><span>{t('shell.currency')}</span><strong>{t('shell.currencyValue')}</strong></div>
           <NavLink to="/settings" onClick={() => {
             if (profile.current) profile.current.open = false

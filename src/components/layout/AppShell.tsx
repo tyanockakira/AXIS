@@ -1,5 +1,6 @@
+import { personal, useAccount } from '@/features/account/backend'
 import { useEffect, useRef, useState } from 'react'
-import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { LogIn, Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -12,6 +13,7 @@ import '@/styles/shell.css'
 export function AppShell() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
+  const account = useAccount()
   const preferences = useTheme()
   const [collapsed, setCollapsed] = useState(false)
   const drawer = useRef<HTMLDialogElement>(null)
@@ -64,7 +66,11 @@ export function AppShell() {
             <span className="shell-current">{title}</span>
           </div>
           <div className="shell-tools">
-            <span className="shell-demo"><span aria-hidden="true" />{t('shell.demo')}</span>
+            <span className="shell-demo"><span aria-hidden="true" />{t(personal ? 'account.workspace' : 'shell.demo')}</span>
+            {!personal && <a className="shell-account-entry" href={account.user ? '/workspace/' : '/auth/login'}
+              aria-label={t(account.user ? 'account.enter' : 'account.login')} title={t(account.user ? 'account.enter' : 'account.login')}>
+              <LogIn size={16} aria-hidden="true" /><span>{t(account.user ? 'account.enter' : 'account.login')}</span>
+            </a>}
             <span className="shell-tools-separator" aria-hidden="true"/>
             <ThemeControl {...preferences} compact />
             <LanguageControl compact />

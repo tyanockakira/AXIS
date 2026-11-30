@@ -19,7 +19,7 @@ export type Command =
 
 export type BusinessErrorCode =
   | 'invalid' | 'missing' | 'clientLinked' | 'projectLinked' | 'linkedPayment' | 'invoiceLocked'
-  | 'invoiceYear' | 'futureTransaction' | 'futureIssue' | 'invoiceLimit' | 'invalidLink' | 'totalLimit' | 'storage'
+  | 'invoiceYear' | 'futureTransaction' | 'futureIssue' | 'invoiceLimit' | 'invalidLink' | 'totalLimit' | 'storage' | 'backend'
 
 export class BusinessError extends Error {
   readonly code: BusinessErrorCode
