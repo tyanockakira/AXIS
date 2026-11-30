@@ -1,0 +1,83 @@
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/geist-mono/wght.css';
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+:root {
+  color-scheme: light;
+  --background: #f5f5f5;
+  --surface: #fff;
+  --foreground: #171717;
+  --secondary: #737373;
+  --muted-foreground: #686868;
+  --muted: #f2f2f2;
+  --border: #e5e5e5;
+  --positive: #24663f;
+  --negative: #a63c37;
+  --warning: #835519;
+  --font-body: 'Inter Variable', 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', Consolas, 'Inter Variable', monospace;
+  --radius: 0.5rem;
+}
+
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --background: #111;
+  --surface: #1b1b1b;
+  --foreground: #f5f5f5;
+  --secondary: #a3a3a3;
+  --muted-foreground: #adadad;
+  --muted: #282828;
+  --border: #2e2e2e;
+  --positive: #8bd3a4;
+  --negative: #f09a94;
+  --warning: #e2bc79;
+}
+
+@theme inline {
+  --font-sans: var(--font-body);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--foreground);
+  --color-primary-foreground: var(--surface);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--foreground);
+  --color-destructive: var(--negative);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+}
+
+@layer base {
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, select, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--foreground); outline-offset: 3px; }
+  ::selection { background: var(--foreground); color: var(--surface); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
