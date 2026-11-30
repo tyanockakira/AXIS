@@ -1,13 +1,14 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import { analyticsEn, analyticsUk } from '@/locales/analytics'
 import { businessEn, businessUk } from '@/locales/business'
 import { demoEn, demoUk } from '@/locales/demo'
 import { overviewEn, overviewUk } from '@/locales/overview'
 import { shellEn, shellUk } from '@/locales/shell'
 
 const resources = {
-  uk: { translation: { shell: shellUk, overview: overviewUk, demo: demoUk, business: businessUk, description: 'Фінанси, клієнти та проєкти вашої студії в одному робочому просторі.' } },
-  en: { translation: { shell: shellEn, overview: overviewEn, demo: demoEn, business: businessEn, description: 'A workspace for your studio’s finances, clients and projects.' } },
+  uk: { translation: { shell: shellUk, overview: overviewUk, demo: demoUk, business: businessUk, analytics: analyticsUk, description: 'Фінанси, клієнти та проєкти вашої студії в одному робочому просторі.' } },
+  en: { translation: { shell: shellEn, overview: overviewEn, demo: demoEn, business: businessEn, analytics: analyticsEn, description: 'A workspace for your studio’s finances, clients and projects.' } },
 }
 
 i18n.on('languageChanged', (language) => {
