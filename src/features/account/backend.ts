@@ -8,13 +8,14 @@ import { todayDate } from '../business/dates'
 export const personal = /^\/workspace(?:\/|$)/.test(location.pathname)
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+export const configured = Boolean(url && key)
 export let api: SupabaseClient | null = null
 
 type AccountState = {
   ready: boolean; user: User | null; data: BusinessData | null; name: string; failed: boolean; sampled: boolean
 }
 const blank: AccountState = { ready: false, user: null, data: null, name: '', failed: false, sampled: false }
-let state = { ...blank, ready: !(url && key) }
+let state = { ...blank, ready: !configured }
 let generation = 0
 const listeners = new Set<() => void>()
 function publish(next: AccountState) {
@@ -58,7 +59,7 @@ async function initialize() {
   })
 }
 
-if (url && key) void initialize().catch(() => publish({ ...blank, ready: true, failed: true }))
+if (configured) void initialize().catch(() => publish({ ...blank, ready: true, failed: true }))
 
 if (personal) window.addEventListener('focus', () => void loadAccount())
 

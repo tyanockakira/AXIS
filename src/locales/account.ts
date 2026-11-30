@@ -1,4 +1,5 @@
 export const accountUk = {
+  unavailable: 'Особистий простір недоступний', unavailableHint: 'Публічна демоверсія працює без підключення Supabase. Поверніться до демоверсії.',
   login: 'Увійти', register: 'Зареєструватися', forgot: 'Відновити пароль', reset: 'Змінити пароль',
   password: 'Пароль', newPassword: 'Новий пароль', email: 'Електронна пошта', demo: 'Відкрити демоверсію',
   workspace: 'Особистий простір', account: 'Обліковий запис', logout: 'Вийти', name: 'Ім’я у профілі',
@@ -10,6 +11,7 @@ export const accountUk = {
   hint: 'Щонайменше 8 символів', sampleHint: 'Додайте пов’язані приклади клієнта, проєкту, рахунку й оплати.',
 }
 export const accountEn: typeof accountUk = {
+  unavailable: 'Personal workspace unavailable', unavailableHint: 'The public demo runs without Supabase credentials. Return to the demo to explore AXIS.',
   login: 'Sign in', register: 'Create account', forgot: 'Recover password', reset: 'Change password',
   password: 'Password', newPassword: 'New password', email: 'Email', demo: 'Open demo',
   workspace: 'Personal workspace', account: 'Account', logout: 'Sign out', name: 'Profile name',

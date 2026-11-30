@@ -1,4 +1,4 @@
-import { personal, useAccount } from '@/features/account/backend'
+import { configured, personal, useAccount } from '@/features/account/backend'
 import { useEffect, useRef, useState } from 'react'
 import { LogIn, Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { Outlet, useLocation } from 'react-router-dom'
@@ -67,7 +67,7 @@ export function AppShell() {
           </div>
           <div className="shell-tools">
             <span className="shell-demo"><span aria-hidden="true" />{t(personal ? 'account.workspace' : 'shell.demo')}</span>
-            {!personal && <a className="shell-account-entry" href={account.user ? '/workspace/' : '/auth/login'}
+            {!personal && configured && <a className="shell-account-entry" href={account.user ? '/workspace/' : '/auth/login'}
               aria-label={t(account.user ? 'account.enter' : 'account.login')} title={t(account.user ? 'account.enter' : 'account.login')}>
               <LogIn size={16} aria-hidden="true" /><span>{t(account.user ? 'account.enter' : 'account.login')}</span>
             </a>}

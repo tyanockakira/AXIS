@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Field } from '../business/ui'
 import { LanguageControl, ThemeControl } from '@/components/layout/Preferences'
 import { useTheme } from '@/hooks/useTheme'
-import { api, loadAccount, personal, useAccount } from './backend'
+import { api, configured, loadAccount, personal, useAccount } from './backend'
 
 export function WorkspaceGate({ children }: { children: ReactNode }) {
   const state = useAccount()
@@ -33,6 +33,10 @@ export function AuthPage() {
   const mode = pathname.split('/').pop() || 'login'
   const [notice,setNotice] = useState('')
   const [busy,setBusy] = useState(false)
+  if (!configured) return <main className="axis-account">
+    <header><a href="/">AXIS</a><div><ThemeControl {...theme} compact /><LanguageControl compact /></div></header>
+    <section><h1>{t('account.unavailable')}</h1><p>{t('account.unavailableHint')}</p><nav><a href="/">{t('account.demo')}</a></nav></section>
+  </main>
   if (!['login','register','forgot','reset'].includes(mode)) return <Navigate to="/auth/login" replace />
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
