@@ -1,19 +1,24 @@
-import type { Account, Client, Invoice, Project, Transaction } from '../../types/business'
+import type { Account, BusinessData, Client, Invoice, Project, Transaction } from '../../types/business.ts'
+import { todayDate } from '../business/dates.ts'
 
 export const demoAccount = { id: 'axis-studio', currency: 'UAH' } as const satisfies Account
-export const demoAsOf = '2026-12-31'
+const demoAsOf = '2026-12-31'
 
-export const clients = {
+const clients = {
   forma: { id: 'forma', name: 'demo.clients.forma' },
   kolo: { id: 'kolo', name: 'demo.clients.kolo' },
   obrii: { id: 'obrii', name: 'demo.clients.obrii' },
-} satisfies Record<string, Client>
+} satisfies Record<string, Pick<Client, 'id' | 'name'>>
 
 type DemoClient = keyof typeof clients
-type DemoInvoice = Invoice & { clientId: DemoClient }
-type DemoProject = Project & { clientId: DemoClient }
+type DemoInvoice = Pick<Invoice, 'id' | 'issueDate' | 'dueDate'> & { clientId: DemoClient; title: string; amount: number }
+type DemoProject = Pick<Project, 'id' | 'startDate' | 'dueDate'> & {
+  clientId: DemoClient
+  title: string
+  progressUpdates: { date: string; percent: number }[]
+}
 
-export const projects: DemoProject[] = [
+const projects: DemoProject[] = [
   {
     id: 'catalog', clientId: 'forma', title: 'demo.projects.catalog',
     startDate: '2025-11-03', dueDate: '2026-09-18',
@@ -66,8 +71,8 @@ const monthlyWork = [
   [5_920_000, 1_810_000], [8_380_000, 2_350_000], [9_100_000, 2_670_000],
 ] as const
 
-export const invoices: DemoInvoice[] = []
-export const transactions: Transaction[] = []
+const invoices: DemoInvoice[] = []
+const transactions: Transaction[] = []
 
 function recordInvoice(invoice: Omit<DemoInvoice, 'id'>, paymentDate: string) {
   const year = invoice.issueDate.slice(0, 4)
@@ -116,3 +121,49 @@ monthlyWork.forEach(([designFee, productionCost], index) => {
     transactions.push({ ...expense, id: expense.category + '-' + index, kind: 'expense', date: date(day) })
   }
 })
+
+export function seedBusiness(asOf = todayDate()): BusinessData {
+  const demoText = (key: string) => ({ key })
+  const budgets: Record<string, number> = {
+    catalog: 29_000_000, identity: 18_000_000, edition: 23_500_000, website: 32_000_000,
+    signage: 28_000_000, collection: 20_500_000, store: 34_000_000,
+  }
+  const clientRecords: Client[] = Object.values(clients).map((client) => ({
+    ...client, name: demoText(client.name), contact: '', email: '', phone: '', notes: '', status: 'active',
+  }))
+  const projectRecords: Project[] = projects.map(({ progressUpdates, title, ...project }) => ({
+    ...project, title: demoText(title), description: '', budget: budgets[project.id],
+    history: [
+      { date: project.startDate, percent: 0, status: 'inProgress' },
+      ...progressUpdates.filter((update) => update.date <= asOf).map((update) => ({
+        ...update, status: update.percent === 100 ? 'completed' as const : 'inProgress' as const,
+      })),
+    ],
+  }))
+  const invoiceRecords: Invoice[] = invoices.map(({ title, amount, ...invoice }) => {
+    const activeAtIssue = projects.filter((project) =>
+      project.clientId === invoice.clientId && project.startDate <= invoice.issueDate &&
+      invoice.issueDate <= project.dueDate)
+    return {
+      ...invoice, sentOn: invoice.issueDate <= asOf ? invoice.issueDate : undefined,
+      projectId: title === 'demo.entries.delivery' && activeAtIssue.length === 1 ? activeAtIssue[0].id : undefined,
+      items: [{ title: demoText(title), quantity: 1, unitPrice: amount }],
+    }
+  })
+  const invoiceIndex = new Map(invoiceRecords.map((invoice) => [invoice.id, invoice]))
+  const transactionRecords = transactions.filter((entry) => entry.date <= asOf).map((entry) => {
+    const invoice = entry.invoiceId ? invoiceIndex.get(entry.invoiceId) : undefined
+    return {
+      ...entry,
+      title: typeof entry.title === 'string' ? demoText(entry.title) : entry.title,
+      counterparty: !invoice && typeof entry.counterparty === 'string' ? demoText(entry.counterparty) : undefined,
+      clientId: invoice?.clientId, projectId: invoice?.projectId,
+    }
+  })
+  const invoiceSequences: BusinessData['invoiceSequences'] = {}
+  for (const invoice of invoiceRecords) {
+    const year = invoice.id.slice(4, 8)
+    invoiceSequences[year] = Math.max(invoiceSequences[year] ?? 0, Number(invoice.id.slice(-4)))
+  }
+  return { clients: clientRecords, projects: projectRecords, invoices: invoiceRecords, transactions: transactionRecords, invoiceSequences }
+}

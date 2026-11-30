@@ -301,3 +301,6 @@
   .ov-table .ov-tx-amount { font-size: .77rem; }
   .ov-legend { gap: 8px; }
 }
+
+.ov-panel a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.ov-empty { color: var(--muted-foreground); font-size: 13px; }

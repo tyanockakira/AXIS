@@ -2,9 +2,8 @@ export const overviewUk = {
   title: 'Фінансовий огляд',
   period: 'Звітний період',
   periods: {
-    '2026-H2': 'II півріччя 2026',
-    '2026-H1': 'I півріччя 2026',
-    '2025-H2': 'II півріччя 2025',
+    H1: 'I півріччя {{year}}',
+    H2: 'II півріччя {{year}}',
   },
   metrics: {
     profit: 'Чистий прибуток',
@@ -29,15 +28,17 @@ export const overviewUk = {
   due: 'Строк оплати — {{date}}',
   overdue: 'Прострочено',
   pending: 'Очікує оплати',
+  emptyProjects: 'Активних проєктів немає',
+  emptyTransactions: 'За цей період операцій немає',
+  emptyInvoices: 'Неоплачених рахунків немає',
 }
 
 export const overviewEn: typeof overviewUk = {
   title: 'Financial overview',
   period: 'Reporting period',
   periods: {
-    '2026-H2': 'H2 2026',
-    '2026-H1': 'H1 2026',
-    '2025-H2': 'H2 2025',
+    H1: 'H1 {{year}}',
+    H2: 'H2 {{year}}',
   },
   metrics: {
     profit: 'Net profit',
@@ -62,4 +63,7 @@ export const overviewEn: typeof overviewUk = {
   due: 'Due {{date}}',
   overdue: 'Overdue',
   pending: 'Awaiting payment',
+  emptyProjects: 'No active projects',
+  emptyTransactions: 'No transactions in this period',
+  emptyInvoices: 'No unpaid invoices',
 }

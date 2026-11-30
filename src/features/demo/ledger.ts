@@ -1,74 +1,66 @@
-import { clients, demoAccount, invoices, projects, transactions } from './records.ts'
+import type { BusinessData } from '../../types/business.ts'
+import { demoAccount } from './records.ts'
+import { invoicePayments, invoiceStatus, isOutstanding, projectProgress } from '../business/queries.ts'
+import { cashTotals, invoiceTotal } from '../business/money.ts'
 
-export const periodOptions = ['2026-H2', '2026-H1', '2025-H2'] as const
-export type PeriodId = (typeof periodOptions)[number]
-export const defaultPeriod: PeriodId = '2026-H2'
+export type PeriodId = `${number}-H${1 | 2}`
 
-function openInvoicesAt(end: string) {
-  const payments = new Map<string, number>()
-  for (const entry of transactions) {
-    if (entry.invoiceId && entry.kind === 'income' && entry.date <= end) {
-      payments.set(entry.invoiceId, (payments.get(entry.invoiceId) ?? 0) + entry.amount)
-    }
-  }
-  return invoices
-    .filter((invoice) => invoice.issueDate <= end)
-    .map((invoice) => ({
-      id: invoice.id,
-      clientKey: clients[invoice.clientId].name,
-      dueDate: invoice.dueDate,
-      amount: invoice.amount - (payments.get(invoice.id) ?? 0),
-      overdue: invoice.dueDate < end,
-    }))
-    .filter((invoice) => invoice.amount > 0)
-    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+export function periodFor(date: string): PeriodId {
+  return `${Number(date.slice(0, 4))}-H${Number(date.slice(5, 7)) <= 6 ? 1 : 2}`
 }
 
-function summarizeHalf(year: number, firstMonth: number) {
+export function getPeriods(data: BusinessData, date: string) {
+  const periods = new Set<PeriodId>([periodFor(date), '2026-H2', '2026-H1', '2025-H2'])
+  for (const entry of data.transactions) periods.add(periodFor(entry.date))
+  for (const invoice of data.invoices) if (invoice.sentOn) periods.add(periodFor(invoice.sentOn))
+  return [...periods].filter((period) => period <= periodFor(date)).sort((a, b) => b.localeCompare(a))
+}
+
+function summarizeHalf(data: BusinessData, year: number, firstMonth: number, date: string) {
   const monthDate = (offset: number, day: number) =>
     new Date(Date.UTC(year, firstMonth + offset, day)).toISOString().slice(0, 10)
   const start = monthDate(0, 1)
-  const end = monthDate(6, 0)
-  const entries = transactions.filter((entry) => entry.date >= start && entry.date <= end)
+  const end = [monthDate(6, 0), date].sort()[0]
+  const entries = data.transactions.filter((entry) => entry.date >= start && entry.date <= end)
   const chart = Array.from({ length: 6 }, (_, index) => ({
     date: monthDate(index, 1), income: 0, expenses: 0,
-  }))
-  let income = 0
-  let expenses = 0
+  })).filter((month) => month.date <= end)
   for (const entry of entries) {
     const monthIndex = (Number(entry.date.slice(5, 7)) - 1) % 6
-    if (entry.kind === 'income') {
-      chart[monthIndex].income += entry.amount
-      income += entry.amount
-    } else {
-      chart[monthIndex].expenses += entry.amount
-      expenses += entry.amount
-    }
+    chart[monthIndex][entry.kind === 'income' ? 'income' : 'expenses'] += entry.amount
   }
-  const openInvoices = openInvoicesAt(end)
+
+  const clients = new Map(data.clients.map((client) => [client.id, client.name]))
+  const payments = invoicePayments(data)
+  const openInvoices = data.invoices.flatMap((invoice) => {
+    const status = invoiceStatus(invoice, payments.get(invoice.id), end)
+    return isOutstanding(status) ? [{
+      id: invoice.id, clientName: clients.get(invoice.clientId), dueDate: invoice.dueDate,
+      amount: invoiceTotal(invoice), overdue: status === 'overdue',
+    }] : []
+  }).sort((a, b) => a.dueDate.localeCompare(b.dueDate))
   const outstanding = openInvoices.reduce((sum, invoice) => sum + invoice.amount, 0)
-  return { start, end, entries, chart, income, expenses, profit: income - expenses, outstanding, openInvoices }
+  return { start, end, entries, chart, ...cashTotals(entries), outstanding, openInvoices, clients }
 }
 
 function metric(amount: number, previous: number) {
   return { amount, previous, change: previous === 0 ? null : (amount - previous) / Math.abs(previous) }
 }
 
-export function getOverview(period: PeriodId) {
+export function getOverview(data: BusinessData, period: PeriodId, date: string) {
   const year = Number(period.slice(0, 4))
   const firstMonth = period.endsWith('H1') ? 0 : 6
-  const current = summarizeHalf(year, firstMonth)
-  const previous = summarizeHalf(year, firstMonth - 6)
-  const activeProjects = projects
+  const current = summarizeHalf(data, year, firstMonth, date)
+  const previous = summarizeHalf(data, year, firstMonth - 6, date)
+  const activeProjects = data.projects
     .filter((project) => project.startDate <= current.end)
-    .map((project) => ({
-      id: project.id,
-      titleKey: project.title,
-      clientKey: clients[project.clientId].name,
-      dueDate: project.dueDate,
-      progress: project.progressUpdates.findLast((update) => update.date <= current.end)?.percent ?? 0,
-    }))
-    .filter((project) => project.progress < 100)
+    .flatMap((project) => {
+      const progress = projectProgress(project, current.end)
+      return progress.status === 'inProgress' || progress.status === 'onHold' ? [{
+        id: project.id, title: project.title, clientName: current.clients.get(project.clientId),
+        dueDate: project.dueDate, progress: progress.percent,
+      }] : []
+    })
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
 
   return {
@@ -85,17 +77,11 @@ export function getOverview(period: PeriodId) {
     },
     chart: current.chart,
     transactions: current.entries
+      .toReversed()
       .sort((a, b) => b.date.localeCompare(a.date))
       .slice(0, 5)
       .map((entry) => ({
-        id: entry.id,
-        date: entry.date,
-        titleKey: entry.title,
-        counterpartyKey: entry.counterparty,
-        clientKey: entry.kind === 'income' ? entry.counterparty : undefined,
-        category: entry.category,
-        kind: entry.kind,
-        amount: entry.amount,
+        ...entry, counterparty: entry.clientId ? current.clients.get(entry.clientId) : entry.counterparty,
       })),
     projects: activeProjects,
     invoices: current.openInvoices,

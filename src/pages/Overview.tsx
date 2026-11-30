@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { ArrowDownRight, ArrowUpRight, CalendarDays, ChevronDown, Minus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { defaultPeriod, getOverview, periodOptions, type PeriodId } from '../features/demo/ledger'
+import { getOverview, getPeriods, type PeriodId } from '../features/demo/ledger'
+import { useBusiness } from '../features/business/store'
 import { CashFlow } from '../features/overview/CashFlow'
 import { ActiveProjects, RecentTransactions, UnpaidInvoices } from '../features/overview/OverviewLists'
 import { formatMoney, formatNumber } from '../lib/format'
@@ -11,8 +12,11 @@ const metricOrder = ['profit', 'income', 'expenses', 'outstanding'] as const
 
 export function Overview() {
   const { t, i18n } = useTranslation()
-  const [period, setPeriod] = useState<PeriodId>(defaultPeriod)
-  const data = getOverview(period)
+  const { data: business, date, recovered } = useBusiness()
+  const [selectedPeriod, setPeriod] = useState<PeriodId>()
+  const periodOptions = getPeriods(business, date)
+  const period = selectedPeriod && periodOptions.includes(selectedPeriod) ? selectedPeriod : periodOptions[0]
+  const data = getOverview(business, period, date)
   const { language } = i18n
   const range = new Intl.DateTimeFormat(language, {
     day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
@@ -33,12 +37,14 @@ export function Overview() {
             if (next) setPeriod(next)
           }}>
             {periodOptions.map((option) => (
-              <option key={option} value={option}>{t(`overview.periods.${option}`)}</option>
+              <option key={option} value={option}>{t(`overview.periods.${option.slice(-2)}`, { year: option.slice(0, 4) })}</option>
             ))}
           </select>
           <ChevronDown size={14} aria-hidden="true" />
         </label>
       </header>
+
+      {recovered && <p role="status" className="biz-notice">{t('business.restored')}</p>}
 
       <dl className="ov-metrics">
         {metricOrder.map((key) => {
